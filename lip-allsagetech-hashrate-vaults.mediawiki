@@ -35,7 +35,7 @@ Enable specialized execution environments for payments, privacy and smart contra
 
 ===Sidechain registration and lifecycle===
 
-This draft proposes 256 sidechain slots per Litecoin network, numbered 0–255. A slot holds at most one proposed, active or retiring registration. Litecoin nodes derive its state from the active Litecoin chain. The rules below govern access to the peg. A sidechain controls its own block production under [[lip-allsagetech-sidechain-pow.mediawiki|Sidechain Proof-of-Work]].
+This draft proposes 256 sidechain slots per Litecoin network, numbered 0–255. A slot holds at most one proposed, active or retiring registration. Litecoin nodes derive its state from the active Litecoin chain. The rules below govern access to the peg. A sidechain controls its own block production under [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md Sidechain Proof-of-Work].
 
 {| class="wikitable"
 ! State
@@ -98,7 +98,7 @@ For each registration that began the block in the retiring state, Litecoin nodes
 
 Sidechain nodes independently verify that outstanding balances, uncredited Vault-ins and reservations are all zero at closure. If these checks fail, follow [[#Recovery|recovery]]. Inactivity or a stalled sidechain never releases funds or permits a funded slot to be reassigned. No balance, claim or approval carries over to a successor.
 
-Closure ends peg access for that registration. [[lip-allsagetech-sidechain-pow.mediawiki#Blocks after retirement|Sidechain Proof-of-Work]] allows its history to continue with empty blocks under the original ID. A later occupant has an independent history, even if it reuses the slot and genesis. When replaying later Litecoin blocks, ignore the successor's events for the retired registration.
+Closure ends peg access for that registration. [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md#blocks-after-retirement Sidechain Proof-of-Work] allows its history to continue with empty blocks under the original ID. A later occupant has an independent history, even if it reuses the slot and genesis. When replaying later Litecoin blocks, ignore the successor's events for the retired registration.
 
 =====Paying the last balance=====
 
@@ -243,7 +243,7 @@ Use the vault balance at execution so Vault-ins during voting remain accounted f
 | <code>D_after = D_before</code>
 |}
 
-Any sidechain transaction fee for submitting a request follows [[lip-allsagetech-sidechain-pow.mediawiki|Sidechain Proof-of-Work]]. It goes to the sidechain miner and is separate from <code>F</code>. It transfers existing balances within <code>S</code> and never reduces <code>E</code>.
+Any sidechain transaction fee for submitting a request follows [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md Sidechain Proof-of-Work]. It goes to the sidechain miner and is separate from <code>F</code>. It transfers existing balances within <code>S</code> and never reduces <code>E</code>.
 
 ====Example====
 
@@ -271,7 +271,7 @@ Wallets and RPCs should report both hashes and heights, the lag in Litecoin bloc
 
 Keep two positions identified by '''hash and height'''. Let <code>fork</code> denote the last common Litecoin block and <code>parentRef</code> the reference committed by the last surviving sidechain block. They can be different. Pause publication of affected balances and discard projections of the old tip before disconnecting anything.
 
-# '''Restore the sidechain to its surviving parent.''' Remove blocks whose references left the active Litecoin chain and all their descendants, newest first. For each block reverse its [[lip-allsagetech-sidechain-pow.mediawiki#Miner rewards|miner credit]], transactions and dependent changes, then all peg events it processed back to its parent's reference. Undo even events on the shared Litecoin history when that block first processed them. The restored committed view ends at <code>parentRef</code>. If no sidechain block survives, start with the empty genesis state at the valid activation reference.
+# '''Restore the sidechain to its surviving parent.''' Remove blocks whose references left the active Litecoin chain and all their descendants, newest first. For each block reverse its [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md#miner-rewards miner credit], transactions and dependent changes, then all peg events it processed back to its parent's reference. Undo even events on the shared Litecoin history when that block first processed them. The restored committed view ends at <code>parentRef</code>. If no sidechain block survives, start with the empty genesis state at the valid activation reference.
 # '''Restore the Litecoin view to the fork point.''' Independently undo disconnected Litecoin blocks back to <code>fork</code> in reverse order. Restore treasury outpoints, votes, timers, authorizations and executions, undoing slot reuse before restoring an earlier occupant. Apply the replacement Litecoin blocks in order. If activation disappears, suspend that registration until a valid activation reference exists. Never transfer its state to a different registration ID.
 # '''Reconcile without advancing the surviving parent.''' Project from the block after <code>parentRef</code> through the new Litecoin tip, including the unchanged interval through <code>fork</code>. Use a fresh copy for each candidate. Only a sidechain block advancing its own reference commits events in that interval. Revalidate affected descendants and publish the reconciled views together. If the fork affected only a projection, no committed sidechain event needs undo.
 
@@ -307,7 +307,7 @@ The table gives the net effect at the affected view before replay. Never apply a
 
 ====When the sidechain reorganizes====
 
-Undo abandoned requests, nonces and rewards with their sidechain blocks. A surviving Vault-in whose credit was disconnected returns to <code>D</code> until the replacement branch credits it once. Compare candidates using the [[#Committed balances and tip comparisons|tip projection]] before applying [[lip-allsagetech-sidechain-pow.mediawiki#Mining and chain selection|sidechain fork choice]].
+Undo abandoned requests, nonces and rewards with their sidechain blocks. A surviving Vault-in whose credit was disconnected returns to <code>D</code> until the replacement branch credits it once. Compare candidates using the [[#Committed balances and tip comparisons|tip projection]] before applying [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md#mining-and-chain-selection sidechain fork choice].
 
 A match requires the same registration, recomputed request ID, identical terms and a valid authorization by the named owner on the candidate branch. The signature bytes and containing sidechain block may differ. Never substitute a different owner paying the same amount. Evaluate each obligation at the comparison tip.
 
@@ -334,7 +334,7 @@ Reevaluate deferred branches when either chain changes or missing history arrive
 
 ====Initial sidechain synchronization====
 
-A Litecoin node may already know of an approval or payment when the sidechain node first downloads the blocks leading to the request. Validate each historical block at its own committed reference and keep its state and work. [[lip-allsagetech-sidechain-pow.mediawiki#Cumulative work and ties|Project each candidate]] to the common Litecoin tip for selection. If only that projection is missing the request, continue validating descendants from the committed parent. Withhold the affected branch from selection and keep its balances unavailable. An intrinsic block failure still excludes the block and its descendants.
+A Litecoin node may already know of an approval or payment when the sidechain node first downloads the blocks leading to the request. Validate each historical block at its own committed reference and keep its state and work. [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md#cumulative-work-and-ties Project each candidate] to the common Litecoin tip for selection. If only that projection is missing the request, continue validating descendants from the committed parent. Withhold the affected branch from selection and keep its balances unavailable. An intrinsic block failure still excludes the block and its descendants.
 
 For example, a parent and child both reference 8,089. Only the child contains the request paid on Litecoin at 42,651. The parent alone cannot account for the payment at that tip. The child can, so its eligible branch includes the parent's work. The child's committed reservation remains locked until a descendant processes the payment. A child that has already advanced beyond the signed request height cannot insert the request retroactively.
 
@@ -364,7 +364,7 @@ Let <code>N</code> be the Litecoin genesis hash, <code>X</code> the containing L
 | <code>H("LIP5/bundle" + R + X + i)</code>
 |}
 
-The registration's rules digest is <code>H("LIP5/rules" + manifest)</code>. Publish the exact manifest bytes defining the sidechain consensus profile. Any change to those bytes changes the commitment. Sidechain nodes check the manifest and genesis locally. Litecoin nodes compare the opaque digests. The processed Litecoin reference on the sidechain is <code>height:u32 + blockHash[32]</code> in the [[lip-allsagetech-sidechain-pow.mediawiki|sidechain header]].
+The registration's rules digest is <code>H("LIP5/rules" + manifest)</code>. Publish the exact manifest bytes defining the sidechain consensus profile. Any change to those bytes changes the commitment. Sidechain nodes check the manifest and genesis locally. Litecoin nodes compare the opaque digests. The processed Litecoin reference on the sidechain is <code>height:u32 + blockHash[32]</code> in the [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md sidechain header].
 
 ====Message encoding====
 
@@ -526,7 +526,7 @@ The [https://github.com/litecoin-project/litecoin/pull/1240 implementation pull 
 ==References==
 
 * [https://github.com/bitcoin/bips/blob/master/bip-0300.mediawiki BIP 300 — Hashrate Escrows]
-* [[lip-allsagetech-sidechain-pow.mediawiki|Sidechain Proof-of-Work]]
+* [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-007.md Sidechain Proof-of-Work]
 
 ==Copyright==
 
