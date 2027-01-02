@@ -9,6 +9,8 @@
   License: MIT
 </pre>
 
+''ALLSAGETECH, LLC requests LIP-0009 for Sidechain Proof-of-Work. The Litecoin editors will assign the final number.''
+
 ==Abstract==
 
 Each sidechain secures its own history through proof-of-work (PoW) and may also accept auxiliary proof-of-work (AuxPoW) from participating Litecoin miners. Sidechain nodes select the valid branch with the greatest cumulative work that honors the registration’s obligations under the vault proposal. LTC in the registration’s Hashrate Vault on Litecoin backs sidechain LTC 1:1. Miners earn transaction fees only.
@@ -278,7 +280,7 @@ Sidechain nodes enforce these rules. This proposal introduces no Litecoin transa
 
 The [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/regtest.md regtest profile] and [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/check_vectors.py fixture checker] cover the proposed encodings. Run <code>python -B doc/lips/test_mining.py</code> for [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/test_mining.py reference checks] of the mining rules. The experimental [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/src/node/lip007_service.cpp sidechain service] runs inside a Litecoin node on regtest or private BIP8 Signet. It validates [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/src/consensus/lip007.cpp proofs], [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/src/consensus/lip007_accounts.cpp accounts] and [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/src/consensus/lip007_chain.cpp branch selection]. See [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/implementation.md#experimental-networks experimental networks] for setup and branch selection.
 
-The [https://github.com/litecoin-project/litecoin/pull/1240 implementation pull request] uses <code>LIP007</code> as a project identifier. The Litecoin editors have yet to assign a proposal number.
+The [https://github.com/litecoin-project/litecoin/pull/1240 reference implementation] uses <code>LIP7</code> in the AuxPoW commitment and hash prefixes. These bytes and the existing RPC names remain unchanged regardless of the final proposal number.
 
 ==References==
 
