@@ -13,13 +13,19 @@
 
 ==Abstract==
 
-Each sidechain secures its own history through proof-of-work (PoW) and may also accept auxiliary proof-of-work (AuxPoW) from participating Litecoin miners. Sidechain nodes select the valid branch with the greatest cumulative work that honors the registration’s obligations under the vault proposal. LTC in the registration’s Hashrate Vault on Litecoin backs sidechain LTC 1:1. Miners earn transaction fees only.
+This draft defines a proof-of-work (PoW) profile for sidechains that secure their own history and may also accept auxiliary proof-of-work (AuxPoW) from Litecoin miners. Nodes select the valid branch with the greatest cumulative work that honors the registration’s vault obligations. The Litecoin vault backs sidechain LTC 1:1. Miners in this profile earn transaction fees only.
 
 ==Motivation==
 
-The sidechain proof-of-work proposal replaces BIP 301's fee auction with independent mining. Sidechains can produce blocks and reward miners without publishing a separate transaction on Litecoin.
+This profile replaces BIP 301's fee auction with independent mining. Sidechains can produce blocks and reward miners without publishing a separate transaction on Litecoin.
 
-[https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-005.md Drivechain with Hashrate Vaults] governs the two-way peg. A '''Vault-in''' locks LTC on Litecoin for credit on the sidechain. A '''Vault-out''' begins with a sidechain request. Litecoin miners vote on bundles of requests. The Vault-out settles when the approved payout confirms on Litecoin. Producing a sidechain block grants no authority to approve a Vault-out.
+[https://github.com/litecoin-project/lips/pull/28 Drivechain with Hashrate Vaults] governs the two-way peg. A '''Vault-in''' locks LTC on Litecoin for credit on the sidechain. A '''Vault-out''' begins with a sidechain request. Litecoin miners vote on bundles of requests. The Vault-out settles when the approved payout confirms on Litecoin. Producing a sidechain block grants no authority to approve a Vault-out.
+
+==Scope==
+
+A Hashrate Vault registration identifies a chain and commits to its rules. This proposal defines one set of those rules for a sidechain that starts with an empty ledger. The version 1 requirements below apply together to registrations that select this profile. A Litecoin registration vote does not convert an existing chain to this block format, restart its history or change its currency.
+
+A chain using its own proof format, reward schedule or account model needs a separately specified and reviewed profile. Sharing a mining algorithm, an AuxPoW parent or a vault message format does not establish compatibility. Validators must match the registered genesis and rules digest before processing vault events. They must never fall back to a different profile when validation fails.
 
 ==Specification==
 
@@ -27,7 +33,7 @@ The sidechain proof-of-work proposal replaces BIP 301's fee auction with indepen
 
 These rules and numerical limits are draft consensus choices. Before processing the peg, sidechain nodes must match the [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-005.md#registration vault registration] to their genesis, native algorithm, AuxPoW flag and committed rules. Those rules fix the genesis timestamp, initial target, target limit, spacing, epoch length, transaction encoding, execution limits and balance rules. A node missing any of these rules cannot validate the sidechain. See the [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/regtest.md regtest profile] for a concrete configuration.
 
-Genesis is a fixed checkpoint at height zero with zero work, zero balances and no registration ID in its hash. Each subsequent block belongs to exactly one registration, starting with height one after activation. Independent mining is mandatory throughout the registration. Litecoin mining participation is optional.
+Genesis is a fixed checkpoint at height zero with zero work, zero balances and no registration ID in its hash. Each subsequent block belongs to exactly one registration, starting with height one after activation. This profile requires independent mining support throughout the registration. Litecoin mining participation is optional.
 
 Bind each running instance to the Litecoin network genesis hash and the full registration ID. Check the sidechain genesis and rules digest before opening local history or exchanging chain data. Even two occupants of the same slot with identical profiles have separate state. After [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/implementation.md#instance-identity-and-peer-selection instance verification], the [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/implementation.md#peer-synchronization-and-relay reference transport] locates a common ancestor, exchanges linked headers and retrieves complete blocks and signed transactions. Headers alone cannot establish cumulative work. Retry a failed proof using another source for the same child ID.
 
@@ -122,7 +128,7 @@ Bind [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb3
 
 ====Independent proof-of-work====
 
-Every sidechain accepts mode 0 using its registered algorithm. Algorithm 1 computes Scrypt with the entire 227-byte header as both password and salt, <code>N = 1024</code>, <code>r = 1</code>, <code>p = 1</code> and a 32-byte output. Algorithm 2 computes <code>H(header)</code>. Reject other identifiers. Interpret the resulting digest as a little-endian integer and require it to be '''at most''' the expected target. Native work requires no Litecoin transaction, parent proof or fee.
+Every sidechain using this profile accepts mode 0 using its registered algorithm. Algorithm 1 computes Scrypt with the entire 227-byte header as both password and salt, <code>N = 1024</code>, <code>r = 1</code>, <code>p = 1</code> and a 32-byte output. Algorithm 2 computes <code>H(header)</code>. Reject other identifiers. Interpret the resulting digest as a little-endian integer and require it to be '''at most''' the expected target. Native work requires no Litecoin transaction, parent proof or fee.
 
 Implementations must serialize the fields explicitly. Use a length-aware Scrypt routine for the 227-byte native header. Litecoin Core's [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/src/crypto/scrypt.cpp generic] and [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/src/crypto/scrypt-sse2.cpp SSE2] mining routines assume an 80-byte input. Reserve them for the Litecoin parent header. For SHA256d, hash the same full native header without a tag. The tagged block ID remains separate for either algorithm.
 
@@ -212,7 +218,7 @@ During recovery, [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651
 
 ====1:1 LTC peg====
 
-There is no subsidy, premine or inflation. For each registration and processed Litecoin view, <code>E = S + D</code>. The vault balance <code>E</code> backs all outstanding sidechain LTC <code>S</code>, including immature rewards and reservations, plus Vault-ins pending credit <code>D</code>. Only an eligible [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-005.md#vault-ins Vault-in] moves value from <code>D</code> to <code>S</code>. Credit the increase in the vault balance once at 24 Litecoin confirmations, counting the inclusion block.
+Version 1 has no block subsidy, premine or inflation. No profile may create a claim on a Litecoin vault through native issuance. For each registration and processed Litecoin view, <code>E = S + D</code>. The vault balance <code>E</code> backs all outstanding sidechain LTC <code>S</code>, including immature rewards and reservations, plus Vault-ins pending credit <code>D</code>. Only an eligible [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-005.md#vault-ins Vault-in] moves value from <code>D</code> to <code>S</code>. Credit the increase in the vault balance once at 24 Litecoin confirmations, counting the inclusion block.
 
 Reserve the net payout plus the exact Litecoin fee share when accepting a [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-005.md#requests-and-reservations Vault-out request]. A reservation stays inside <code>S</code>. At settlement subtract the bundle payout <code>P</code> and Litecoin fee <code>F</code> exactly once from both <code>E</code> and <code>S</code>. A release under the vault proposal restores spendability without minting value. Neither the reservation nor its release pays the sidechain miner.
 
@@ -246,6 +252,12 @@ Software updates must preserve the registered rules, including any scheduled tra
 
 Independent proof-of-work lets a sidechain advance when Litecoin pools choose not to participate. Optional AuxPoW lets a participating pool reuse work. Both paths follow the same fork-choice and accounting rules. Keeping Vault-out votes separate prevents a miner from authorizing a Litecoin payout simply by producing a sidechain block.
 
+===Existing chains and separate assets (informative)===
+
+For example, an existing chain may require AuxPoW and pay gas and mining rewards in its own currency. Its blocks cannot be validated under version 1 solely because they use Scrypt or share a mining parent. Its native rewards cannot create redeemable LTC, and gas charged in its own currency cannot reduce the LTC owed to vault holders. A second parent’s asset would have its own registration, treasury and balances.
+
+An existing chain needs to specify its proof and fork-choice rules, how each block commits to the parent history processed for each vault, and how a reorganization reverses affected credits, claims and reservations. A profile that requires AuxPoW must account for the possibility that loss of participating miners stops block production. Version 1 preserves independent mining so blocks can still be produced if auxiliary miners leave.
+
 ==Security considerations==
 
 Low transaction volume can leave miners with little fee revenue. Concentration increases reorganization risk. A rapid drop in AuxPoW participation may slow both confirmations and reward maturity until the next adjustment. The proposed limits, timestamps, retarget and tie policy require evaluation before deployment.
@@ -254,13 +266,14 @@ Sidechain PoW determines sidechain history. Litecoin miners retain Vault-out aut
 
 ==Backwards compatibility and activation==
 
-Sidechain nodes enforce these rules. This proposal introduces no Litecoin transaction type, opcode or activation bit. Litecoin's existing mining and reward rules remain unchanged. The vault proposal has its own activation requirements. Test native mining and any optional AuxPoW rules locally and on test networks before deployment.
+Sidechain nodes that adopt this profile enforce these rules. This proposal introduces no Litecoin transaction type, opcode or activation bit. Litecoin's existing mining and reward rules remain unchanged. The vault proposal has its own activation requirements. Test native mining and any optional AuxPoW rules locally and on test networks before deployment.
 
 ==Test plan==
 
 * Check the [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/vectors.json serialized vectors] and mine native blocks without publishing a Litecoin transaction. Test both algorithms, target equality, both retarget bounds, competing branches and equal-work ties.
 * Where AuxPoW is enabled, verify parent commitments, sidechain identifiers, Scrypt targets and chain selection across both proof types. Reject auxiliary proofs before activation. Submit a truncated proof and then a valid proof for the same header. Check combined coinbases at 65,536 bytes and one byte over.
-* Verify that each eligible Vault-in credits the amount locked exactly once and each settled Vault-out removes the corresponding sidechain amount. Reject unbacked issuance and block subsidies.
+* Verify that each eligible Vault-in credits the amount locked exactly once and each settled Vault-out removes the corresponding sidechain amount. Reject unbacked issuance and any block subsidy in this profile.
+* Reject a block from another proof profile even if its work, slot or mining parent matches. A native balance or reward in a separate currency must never satisfy a vaulted LTC reservation.
 * For native PoW and AuxPoW, verify zero rewards for empty and zero-fee blocks. Reject rewards above or below the full fee total, including any diversion of fees to another recipient.
 * Check reward spends and Vault-out funding at offsets 99 and 100. Reverse fee credits on reorganization, including when a replacement block includes the same transaction.
 * Verify that sidechain fee transfers leave Hashrate Vault balances unchanged and that mining a sidechain block grants no Vault-out authorization.
@@ -285,7 +298,7 @@ The [https://github.com/litecoin-project/litecoin/pull/1240 reference implementa
 ==References==
 
 * [https://github.com/bitcoin/bips/blob/master/bip-0301.mediawiki BIP 301 — Blind Merged Mining]
-* [https://github.com/allsagetech/litecoin-patched/blob/f6bd3c651598e03c30fb31072fa7797fc15ca60e/doc/lips/lip-005.md Drivechain with Hashrate Vaults]
+* [https://github.com/litecoin-project/lips/pull/28 Drivechain with Hashrate Vaults]
 
 ==Copyright==
 
